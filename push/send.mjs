@@ -1,10 +1,25 @@
 // Envoie les notifications MoveDaily (lancé par GitHub Actions toutes les heures)
 import webpush from 'web-push';
 import { readFileSync } from 'node:fs';
+import { createECDH } from 'node:crypto';
 
 const MSG = JSON.parse(readFileSync(new URL('../messages.json', import.meta.url), 'utf8'));
-const { VAPID_PUBLIC, VAPID_PRIVATE, SUBSCRIPTIONS = '', FORCE = 'false' } = process.env;
-if (!VAPID_PUBLIC || !VAPID_PRIVATE) { console.error('Clés VAPID manquantes'); process.exit(1); }
+// La clé publique n'est pas secrète : c'est la même que dans app.js.
+const VAPID_PUBLIC = (process.env.VAPID_PUBLIC || 'BDxWutrtXeZFKb-fLmbJ2qlC-uihHCk2ZDQjwP3vClcJfV-F9ZzgUmPLr2d-GU7k_Pp76Ea6kIWQ43OPuNHMuB0').trim();
+const VAPID_PRIVATE = (process.env.VAPID_PRIVATE || '').trim();
+const { SUBSCRIPTIONS = '', FORCE = 'false' } = process.env;
+if (!VAPID_PRIVATE) { console.error('Secret VAPID_PRIVATE manquant dans GitHub'); process.exit(1); }
+
+// Vérifie que la clé privée correspond bien à la clé publique de l'appli (sans jamais l'afficher)
+try {
+  const ecdh = createECDH('prime256v1');
+  ecdh.setPrivateKey(Buffer.from(VAPID_PRIVATE, 'base64url'));
+  if (ecdh.getPublicKey('base64url') !== VAPID_PUBLIC) throw new Error('différentes');
+  console.log('Clés VAPID cohérentes ✓');
+} catch {
+  console.error("La clé VAPID_PRIVATE ne correspond pas à la clé publique de l'appli : recolle-la dans les secrets GitHub.");
+  process.exit(1);
+}
 webpush.setVapidDetails('https://github.com/faresfettah/movedaily', VAPID_PUBLIC, VAPID_PRIVATE);
 
 // Heure de Paris. Le cron tourne à hh:17 ; on retire 17 min pour retrouver l'heure prévue même si GitHub a du retard.
