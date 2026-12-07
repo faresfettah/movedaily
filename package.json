@@ -1,0 +1,7 @@
+{
+  "name": "movedaily-rappels",
+  "private": true,
+  "type": "module",
+  "scripts": { "send": "node push/send.mjs" },
+  "dependencies": { "web-push": "3.6.7" }
+}

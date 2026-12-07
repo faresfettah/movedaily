@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MoveDaily</title>
+<meta name="theme-color" content="#ff4b2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MoveDaily">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<main>
+<!-- AUJOURD'HUI -->
+<section class="view" id="v-today">
+  <header class="hero">
+    <div class="topline"><span id="date">Lundi 7 décembre</span><span class="lvl" id="lvl">Niv. 1</span></div>
+    <p class="quote" id="quote">Le toi de demain te remercie déjà pour la séance d'aujourd'hui.</p>
+    <div class="chal">
+      <small>Défi du jour</small>
+      <b id="chal">3 × 15 squats sautés</b>
+      <div class="chalbtns"><button id="chalDone" class="lime">Défi relevé</button><button id="next" class="ghost">Autre défi</button></div>
+    </div>
+  </header>
+
+  <div class="pad">
+    <div class="rings">
+      <svg id="ring" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="50" class="track"/>
+        <circle cx="60" cy="60" r="50" class="prog" id="ringProg"/>
+      </svg>
+      <div class="ringtxt"><b id="weekN">0/3</b><span>cette semaine</span></div>
+      <div class="streak"><b id="streak">0</b><span>jours d'affilée</span><small id="best">Record : 0</small></div>
+    </div>
+
+    <div class="timer">
+      <div><small>Chrono séance</small><b id="clock">00:00</b></div>
+      <button id="tgo" class="ghost dark">Démarrer</button>
+    </div>
+
+    <button id="done" class="big">J'ai fait ma séance</button>
+    <p class="msg" id="msg" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- PROGRES -->
+<section class="view" id="v-prog" hidden>
+  <div class="pad">
+    <h1>Tes progrès</h1>
+    <div class="xp"><div class="xpbar"><i id="xpFill"></i></div><p><b id="lvl2">Niveau 1</b> <span id="xpTxt">0 / 100 XP</span></p></div>
+    <div class="stats">
+      <div><b id="sTot">0</b>séances</div>
+      <div><b id="sMonth">0</b>ce mois</div>
+      <div><b id="sChal">0</b>défis</div>
+      <div><b id="sMin">0</b>minutes</div>
+    </div>
+    <h2>5 dernières semaines</h2>
+    <div class="days" id="days"></div>
+    <h2>Badges</h2>
+    <div class="badges" id="badges"></div>
+    <h2>Objectif de la semaine</h2>
+    <div class="seg" id="goal"></div>
+  </div>
+</section>
+
+<!-- RAPPELS -->
+<section class="view" id="v-rem" hidden>
+  <div class="pad">
+    <h1>Rappels</h1>
+    <div id="install" class="card warn" hidden>
+      <b>Installe d'abord l'appli</b>
+      <ol>
+        <li>Ouvre ce lien dans <b>Safari</b>.</li>
+        <li>Touche le bouton <b>Partager</b> (le carré avec la flèche).</li>
+        <li>Choisis <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.</li>
+        <li>Ouvre MoveDaily depuis ton écran d'accueil et reviens ici.</li>
+      </ol>
+    </div>
+    <div id="remForm">
+      <p class="lead">Choisis quand tu veux être motivé. La notification arrive sur ton iPhone et sur ton Apple Watch, avec une phrase et le défi du jour.</p>
+      <b class="lbl">Jours</b>
+      <div class="dpick" id="dpick"></div>
+      <label class="lbl" for="hour">Heure</label>
+      <select id="hour"></select>
+      <button id="enable" class="big">Activer les notifications</button>
+      <p class="msg" id="remMsg" aria-live="polite"></p>
+      <div id="codeBox" class="card" hidden>
+        <b>Dernière étape : envoie ce code à Claude</b>
+        <p class="small">Copie-le, colle-le dans une note (elle se synchronise avec ton Mac), puis colle-le dans la conversation avec Claude.</p>
+        <textarea id="code" readonly rows="4"></textarea>
+        <button id="copy" class="ghost dark">Copier le code</button>
+      </div>
+      <button id="test" class="ghost dark" hidden>Envoyer une notification de test</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<nav class="tabs">
+  <button data-v="today" class="on"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Aujourd'hui</button>
+  <button data-v="prog"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/></svg>Progrès</button>
+  <button data-v="rem"><svg viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5-6.7V3a2 2 0 0 0-4 0v1.3A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>Rappels</button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
